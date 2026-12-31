@@ -1,0 +1,72 @@
+{
+  "_comment": "CloudCode original Java ME web hosting egg. Build and publish runtime image; replace image URI before provisioning.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-31T00:00:00+00:00",
+  "name": "CloudCode NRO Shared JVM Beta",
+  "author": "cloudcode@example.invalid",
+  "description": "One customer per desktop. Upload game.jar and type auto N. Shared JVM experimental.",
+  "features": null,
+  "docker_images": {
+    "NRO shared beta": "ghcr.io/rumidaneko/yolks:nro-beta"
+  },
+  "file_denylist": [],
+  "startup": "/opt/cloudcode/start.sh",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"CloudCode web console ready\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -e\ncd /mnt/server\nif [ ! -f README.txt ]; then\n  printf '%s\\n' 'Upload your own Java ME MIDlet as game.jar (or change GAME_JAR in Startup).' 'Start the server; web-password.txt will be generated on first successful startup.' 'Open the HTTPS noVNC address given by your host. Username: player.' 'Do not share web-password.txt. Stop, edit the file and start to change it.' > README.txt\nfi\necho 'CloudCode Java ME setup completed.'\n",
+      "container": "ghcr.io/pterodactyl/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Game JAR",
+      "description": "Upload a compatible Java ME game file to the server root.",
+      "env_variable": "GAME_JAR",
+      "default_value": "game.jar",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:128|regex:/^[A-Za-z0-9_][A-Za-z0-9_.-]*\\.jar$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Java heap (MiB)",
+      "description": "Total shared heap cap in MiB",
+      "env_variable": "JAVA_HEAP_MB",
+      "default_value": "160",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|min:32|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Client slots",
+      "description": "Concurrent client slots, admin managed.",
+      "env_variable": "SLOT_COUNT",
+      "default_value": "4",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|min:1|max:8",
+      "field_type": "text"
+    },
+    {
+      "name": "Launch on boot",
+      "description": "1 launches SLOT_COUNT clients at boot. 0 waits for auto N.",
+      "env_variable": "AUTO_BOOT",
+      "default_value": "0",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:0,1",
+      "field_type": "text"
+    }
+  ]
+}
